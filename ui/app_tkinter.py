@@ -8,32 +8,36 @@ class AppTkinter:
 
         self.root.title("Lista de Tareas")
 
-        # Entrada
-        self.entry = tk.Entry(root, width=40)
+        # Campo de entrada
+        self.entry = tk.Entry(self.root, width=40)
         self.entry.pack(pady=10)
 
         # Botones
-        tk.Button(root, text="Agregar", command=self.agregar_tarea).pack()
-        tk.Button(root, text="Completar", command=self.completar_tarea).pack()
-        tk.Button(root, text="Eliminar", command=self.eliminar_tarea).pack()
+        tk.Button(self.root, text="Agregar", command=self.agregar_tarea).pack()
+        tk.Button(self.root, text="Completar", command=self.completar_tarea).pack()
+        tk.Button(self.root, text="Eliminar", command=self.eliminar_tarea).pack()
 
-        # Lista
-        self.lista = tk.Listbox(root, width=50)
+        # Lista de tareas
+        self.lista = tk.Listbox(self.root, width=50)
         self.lista.pack(pady=10)
 
-        # Atajos de teclado
+        # 🔥 ATAJOS DE TECLADO (AQUÍ ESTÁ EL ERROR QUE TENÍAS)
         self.root.bind("<Return>", lambda event: self.agregar_tarea())
         self.root.bind("<c>", lambda event: self.completar_tarea())
         self.root.bind("<Delete>", lambda event: self.eliminar_tarea())
         self.root.bind("<Escape>", lambda event: self.root.quit())
 
+        # Mostrar lista inicial
         self.actualizar_lista()
 
     def agregar_tarea(self):
         texto = self.entry.get()
-        self.servicio.agregar_tarea(texto)
-        self.entry.delete(0, tk.END)
-        self.actualizar_lista()
+        if texto.strip() != "":
+            self.servicio.agregar_tarea(texto)
+            self.entry.delete(0, tk.END)
+            self.actualizar_lista()
+        else:
+            messagebox.showwarning("Aviso", "Escribe una tarea")
 
     def completar_tarea(self):
         seleccion = self.lista.curselection()
@@ -54,10 +58,10 @@ class AppTkinter:
     def actualizar_lista(self):
         self.lista.delete(0, tk.END)
         for tarea in self.servicio.obtener_tareas():
-            self.lista.insert(tk.END, str(tarea))
-            
-self.root.bind("<Return>", lambda event: self.agregar_tarea())
-self.root.bind("<c>", lambda event: self.completar_tarea())
-self.root.bind("<Delete>", lambda event: self.eliminar_tarea())
-self.root.bind("<Escape>", lambda event: self.root.quit())
+            if tarea.completada:
+                self.lista.insert(tk.END, str(tarea))
+                self.lista.itemconfig(tk.END, fg="green")
+            else:
+                self.lista.insert(tk.END, str(tarea))
+                
 
